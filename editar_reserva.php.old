@@ -1,0 +1,65 @@
+<?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+include "db.php";
+session_start();
+
+if (!isset($_SESSION['usuario_id'])) {
+    header("Location: login.php");
+    exit;
+}
+
+$id = intval($_GET['id']);
+$usuario_id = $_SESSION['usuario_id'];
+
+// Verificamos que la reserva pertenece al usuario
+$sql = "SELECT * FROM reservas WHERE id=$id AND usuario_id=$usuario_id";
+$result = $conn->query($sql);
+
+if ($result->num_rows === 0) {
+    die("❌ No tienes permiso para editar esta reserva.");
+}
+
+$reserva = $result->fetch_assoc();
+
+// Traer locales disponibles
+$locales = $conn->query("SELECT * FROM locales");
+?>
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar Reserva</title>
+</head>
+<body>
+    <h1>✏️ Editar Reserva</h1>
+
+    <form method="POST" action="procesar_edicion.php">
+        <input type="hidden" name="id" value="<?= $reserva['id'] ?>">
+
+        <label>Local:</label>
+        <select name="local_id" required>
+            <?php while ($loc = $locales->fetch_assoc()): ?>
+                <option value="<?= $loc['id'] ?>" 
+                    <?= ($loc['id'] == $reserva['local_id']) ? 'selected' : '' ?>>
+                    <?= $loc['nombre'] ?>
+                </option>
+            <?php endwhile; ?>
+        </select><br><br>
+
+        <label>Fecha:</label>
+        <input type="date" name="fecha" value="<?= $reserva['fecha'] ?>" required><br><br>
+
+        <label>Hora inicio:</label>
+        <input type="time" name="hora_inicio" value="<?= $reserva['hora_inicio'] ?>" required><br><br>
+
+        <label>Hora fin:</label>
+        <input type="time" name="hora_fin" value="<?= $reserva['hora_fin'] ?>" required><br><br>
+
+        <button type="submit">💾 Guardar cambios</button>
+    </form>
+</body>
+</html>
+

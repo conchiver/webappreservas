@@ -1,0 +1,161 @@
+<?php
+session_start();
+include "db.php";
+
+if (!isset($_SESSION['usuario'])) {
+    header("Location: login.php");
+    exit;
+}
+
+$usuario_id = $_SESSION['usuario_id'];
+?>
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mis Reservas</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: #002147; /* azul oscuro */
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+        }
+        .navbar h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+        .navbar .user-info a {
+            color: white;
+            margin-left: 15px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .navbar .user-info a:hover {
+            text-decoration: underline;
+        }
+
+        /* Contenido */
+        .content {
+            margin-top: 80px; /* espacio para navbar fijo */
+            padding: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+        th {
+            background: #333;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        .btn {
+            padding: 5px 10px;
+            border-radius: 5px;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .btn-edit {
+            background: #3498db;
+        }
+        .btn-edit:hover {
+            background: #2980b9;
+        }
+        .btn-cancel {
+            background: #e74c3c;
+        }
+        .btn-cancel:hover {
+            background: #c0392b;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<div class="navbar">
+    <h1>Dashboard</h1>
+    <div class="user-info">
+        Bienvenido <?= $_SESSION['usuario'] ?>
+        <a href="index.php"><i class="fas fa-home"></i> Inicio</a>
+        <a href="mis_reservas.php"><i class="fas fa-list"></i> Mis Reservas</a>
+        <a href="logout.php"><i class="fas fa-sign-out-alt"></i> Salir</a>
+    </div>
+</div>
+
+<div class="content">
+    <h2>Mis Reservas</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Local</th>
+                <th>Fecha</th>
+                <th>Hora inicio</th>
+                <th>Hora fin</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php
+            $sql = "SELECT r.id, r.fecha, r.hora_inicio, r.hora_fin, r.estado, l.nombre as local
+                    FROM reservas r
+                    JOIN locales l ON r.local_id = l.id
+                    WHERE r.usuario_id = $usuario_id
+                    ORDER BY r.fecha DESC, r.hora_inicio";
+            $res = $conn->query($sql);
+
+            if ($res->num_rows > 0):
+                while ($row = $res->fetch_assoc()):
+            ?>
+                <tr>
+                    <td><?= htmlspecialchars($row['local']) ?></td>
+                    <td><?= $row['fecha'] ?></td>
+                    <td><?= $row['hora_inicio'] ?></td>
+                    <td><?= $row['hora_fin'] ?></td>
+                    <td><?= $row['estado'] ?></td>
+                    <td>
+                        <?php if ($row['estado'] != 'cancelada'): ?>
+                            <a href="editar_reserva.php?id=<?= $row['id'] ?>" class="btn btn-edit">Editar</a>
+                            <a href="cancelar_reserva.php?id=<?= $row['id'] ?>" class="btn btn-cancel" onclick="return confirm('¿Cancelar esta reserva?');">Cancelar</a>
+                        <?php else: ?>
+                            <em>Cancelada</em>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            <?php
+                endwhile;
+            else:
+                echo "<tr><td colspan='6'>No tienes reservas activas.</td></tr>";
+            endif;
+            ?>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>
+

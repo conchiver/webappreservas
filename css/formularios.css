@@ -1,0 +1,73 @@
+/* Contenedor común */
+.form-container {
+    width: 350px;
+    margin: 50px auto;
+    padding: 25px 20px;
+    background: #f9f9f9;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+    border-radius: 12px;
+    text-align: center;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+/* Título */
+.form-container h1 {
+    font-size: 26px;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+/* Inputs */
+.form-container input[type="text"],
+.form-container input[type="email"],
+.form-container input[type="password"] {
+    width: 100%;
+    padding: 12px 15px;
+    margin: 10px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    font-size: 15px;
+}
+
+/* Botón principal */
+.form-container input[type="submit"] {
+    width: 100%;
+    padding: 12px 20px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 8px;
+    background-color: #3498db;
+    color: #fff;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.form-container input[type="submit"]:hover {
+    background-color: #2980b9;
+}
+
+/* Enlaces secundarios */
+.form-container p {
+    margin-top: 15px;
+    font-size: 14px;
+    color: #555;
+}
+
+.form-container p a {
+    color: #3498db;
+    text-decoration: none;
+}
+
+.form-container p a:hover {
+    text-decoration: underline;
+}
+
+/* Mensaje de error */
+.form-container .error {
+    color: red;
+    margin-bottom: 10px;
+}
+

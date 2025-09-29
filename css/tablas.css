@@ -1,0 +1,115 @@
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(to bottom, #6dd5fa, #ffffff);
+    margin: 0;
+    padding: 20px;
+    text-align: center;
+}
+
+/* Título */
+h1 {
+    margin-bottom: 20px;
+    font-size: 28px;
+    color: #333;
+    text-shadow: 1px 1px 2px #00000020;
+}
+
+/* Tabla */
+table {
+    width: 95%;
+    margin: 0 auto;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+}
+
+/* Encabezados */
+thead {
+    background: #3498db;
+    color: #fff;
+}
+
+thead th {
+    padding: 12px 10px;
+    text-transform: uppercase;
+    font-size: 14px;
+}
+
+/* Filas */
+tbody tr {
+    border-bottom: 1px solid #eee;
+    transition: background 0.2s ease;
+}
+
+tbody tr:hover {
+    background: #f1faff;
+}
+
+tbody td {
+    padding: 10px;
+    font-size: 14px;
+    color: #333;
+    text-align: center;
+}
+
+/* Última fila sin borde */
+tbody tr:last-child {
+    border-bottom: none;
+}
+
+/* Columna de estado con etiquetas de colores */
+td:nth-child(7) {
+    font-weight: bold;
+    border-radius: 6px;
+    padding: 8px;
+}
+
+/* Estados visuales */
+td:nth-child(7):contains("aprobada") {
+    background: #d4edda;
+    color: #155724;
+}
+
+td:nth-child(7):contains("pendiente") {
+    background: #fff3cd;
+    color: #856404;
+}
+
+td:nth-child(7):contains("rechazada") {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    table, thead, tbody, th, td, tr {
+        display: block;
+        width: 100%;
+    }
+    thead {
+        display: none;
+    }
+    tbody tr {
+        margin-bottom: 15px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        background: #fff;
+        padding: 10px;
+    }
+    tbody td {
+        text-align: left;
+        padding: 6px 10px;
+        position: relative;
+    }
+    tbody td::before {
+        content: attr(data-label);
+        font-weight: bold;
+        color: #555;
+        display: block;
+        margin-bottom: 3px;
+        font-size: 12px;
+    }
+}
+

@@ -1,0 +1,97 @@
+<?php
+session_start();
+if (!isset($_SESSION['usuario']) || $_SESSION['rol'] != 'admin') {
+    header("Location: login.php");
+    exit;
+}
+include 'db.php';
+
+// Cancelar una reserva
+if (isset($_POST['cancelar'])) {
+    $id = intval($_POST['id']);
+    $conn->query("UPDATE reservas SET estado='cancelada' WHERE id=$id");
+    $msg = "✅ Reserva cancelada correctamente";
+}
+
+// Traer todas las reservas
+$reservas = $conn->query("
+    SELECT 
+       r.id,  r.fecha,r.hora_inicio, r.hora_fin, r.estado,
+       u.usuario AS nombre_usuario, 
+       l.nombre AS local
+    FROM reservas r
+    JOIN locales l ON r.local_id = l.id
+    JOIN usuarios u ON r.usuario_id = u.id
+    ORDER BY r.fecha DESC, r.hora_inicio;    
+");
+
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Administrar Reservas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+        th { background-color: #eee; }
+        form { display: inline; }
+        .btn-cancel { background: #d9534f; color: #fff; border: none; padding: 5px 10px; cursor: pointer; }
+        .btn-cancel:hover { background: #c9302c; }
+    </style>
+
+      .content {
+            margin-top: 80px; /* espacio para el navbar */
+            padding: 20px;
+        }
+
+</head>
+<body>  
+<?php include 'navbar.php'; ?>
+<div class="content">
+     <h1>📋 </h1>
+
+<?php if (isset($msg)) echo "<p style='color:green;'>$msg</p>"; ?>
+
+<table>
+    <thead>
+        <tr>
+           <!-- <th>ID</th> -->
+            <th>Local</th>
+            <th>Usuario</th>
+            <th>Fecha</th>
+            <th>Horario</th>
+            <th>Estado</th>
+            <th>Acción</th>
+        </tr>
+    </thead>
+    <tbody>
+        <?php while ($r = $reservas->fetch_assoc()): ?>
+        <tr>
+            <!--<td data-label><?= $r['id'] ?></td> -->
+            <td data-label><?= $r['local'] ?></td>
+            <td data-label><?= $r['nombre_usuario'] ?></td>
+            <td data-label><?= $r['fecha'] ?></td>
+            <td data-label><?= $r['hora_inicio'] ?> - <?= $r['hora_fin'] ?></td>
+            <td data-label><?= ucfirst($r['estado']) ?></td>
+            <td data-label>
+                <?php if ($r['estado'] == 'aprobada'): ?>
+                    <form method="POST">
+                        <input type="hidden" name="id" value="<?= $r['id'] ?>">
+                        <button type="submit" name="cancelar" class="btn-cancel">✖ Cancelar</button>
+                    </form>
+                <?php else: ?>
+                    ❌
+                <?php endif; ?>
+            </td>
+        </tr>
+        <?php endwhile; ?>
+    </tbody>
+</table>
+
+<br>
+</div>
+</body>
+</html>

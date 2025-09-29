@@ -1,0 +1,33 @@
+<?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+session_start();
+include "db.php";
+
+if (!isset($_SESSION['usuario_id'])) {
+    die("❌ No has iniciado sesión.");
+}
+
+$id = intval($_POST['id']);
+$usuario_id = $_SESSION['usuario_id'];
+
+// Si es admin, puede cancelar cualquier reserva
+if ($_SESSION['rol'] === 'admin') {
+    $sql = "UPDATE reservas SET estado='cancelada' WHERE id=$id";
+} else {
+    // Usuario solo puede cancelar sus propias reservas
+    $sql = "UPDATE reservas SET estado='cancelada' WHERE id=$id AND usuario_id=$usuario_id";
+}
+
+if ($conn->query($sql) === TRUE) {
+    if ($_SESSION['rol'] === 'admin') {
+        header("Location: lista_reservas.php?msg=cancelada");
+    } else {
+        header("Location: mis_reservas.php?msg=cancelada");
+    }
+    exit;
+} else {
+    echo "❌ Error al cancelar: " . $conn->error;
+}
+

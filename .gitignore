@@ -1,0 +1,41 @@
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+
+# Configuración de IDEs/editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Archivos temporales
+*.log
+*.tmp
+*.cache
+*.bak
+
+# Archivos de PHP sessions/temp
+sessions/
+tmp/
+
+# Archivos de configuración sensibles
+config.php
+db.php
+
+# Copias de seguridad de la base de datos
+*.sql
+*.sql.gz
+*.bak
+
+# Dependencias de Composer (si usas)
+vendor/
+
+# Archivos de entorno (si decides usarlos)
+.env
+
+# Carpeta de imágenes subidas (si no quieres subirlas)
+uploads/
+imagenes/
+
+# Archivos del servidor local
+htdocs/

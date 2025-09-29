@@ -1,0 +1,61 @@
+<?php
+session_start();
+if (!isset($_SESSION['usuario'])) {
+    header("Location: login.php");
+    exit;
+}
+?>
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>App de Reservas</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- DASHBOARD SUPERIOR -->
+<header class="dashboard">
+    <div class="logo">App Reservas</div>
+    <nav>
+        <ul>
+            <li>👋 Bienvenido, <?php echo $_SESSION['usuario']; ?></li>
+            <li><a href="index.php">Inicio</a></li>
+            <li><a href="mis_reservas.php">Mis Reservas</a></li>
+            <?php if ($_SESSION['rol'] == 'admin') { ?>
+                <li><a href="admin_reservas.php">Panel Admin</a></li>
+            <?php } ?>
+            <li><a href="logout.php">Salir</a></li>
+        </ul>
+    </nav>
+</header>
+
+<!-- CONTENIDO PRINCIPAL -->
+<main class="container">
+    <h1>Acciones disponibles</h1>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Reservar un local</h3>
+            <p>Consulta los locales disponibles y haz tu reserva.</p>
+            <a class="btn" href="realizar_reserva.php">Ir a reservar</a>
+        </div>
+        <div class="card">
+            <h3>Mis reservas</h3>
+            <p>Revisa y gestiona tus reservas activas.</p>
+            <a class="btn" href="mis_reservas.php">Ver mis reservas</a>
+        </div>
+        <?php if ($_SESSION['rol'] == 'admin') { ?>
+        <div class="card">
+            <h3>Administrar</h3>
+            <p>Accede al panel de administración para gestionar usuarios y reservas.</p>
+            <a class="btn" href="admin_reservas.php">Panel admin</a>
+        </div>
+        <?php } ?>
+    </div>
+</main>
+
+</body>
+</html>
+

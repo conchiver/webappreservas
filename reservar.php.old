@@ -1,0 +1,194 @@
+<?php
+session_start();
+if (!isset($_SESSION['usuario'])) {
+    header("Location: login.php");
+    exit;
+}
+include 'db.php';
+
+$msg = "";
+if (isset($_POST['local_id'])) {
+    $local_id = intval($_POST['local_id']);
+    $fecha = $_POST['fecha'];
+    $hora_inicio = $_POST['hora_inicio'];
+    $hora_fin = $_POST['hora_fin'];
+
+    // Verificar conflictos
+    $check = $conn->query("SELECT * FROM reservas WHERE local_id=$local_id AND fecha='$fecha' AND 
+        ((hora_inicio < '$hora_fin' AND hora_fin > '$hora_inicio')) AND estado='aprobada'");
+    
+    if ($check->num_rows > 0) {
+        $msg = "<p class='msg-error'>❌ Ese local ya está ocupado en ese horario</p>";
+    } else {
+        $conn->query("INSERT INTO reservas (local_id, usuario, fecha, hora_inicio, hora_fin, estado) 
+            VALUES ($local_id, '{$_SESSION['usuario']}', '$fecha', '$hora_inicio', '$hora_fin', 'aprobada')");
+        $msg = "<p class='msg-success'>✅ Reserva confirmada</p>";
+    }
+}
+
+// Cargar locales
+$locales = $conn->query("SELECT * FROM locales");
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Reservar Local</title>
+
+<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<style>
+.form-container {
+    max-width: 600px;
+    margin: 50px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    position: relative;
+    text-align: center;
+}
+.form-box { display: flex; flex-direction: column; gap: 15px; padding-bottom: 40px; }
+.form-box label { text-align: left; font-weight: bold; }
+.form-box input { padding: 10px; border-radius: 8px; border: 1px solid #ccc; }
+
+.local-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+.local-card {
+    position: relative;
+    cursor: pointer;
+    border-radius: 12px;
+    overflow: hidden;
+    color: white;
+    text-align: center;
+    height: 150px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 10px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    background-size: cover;
+    background-position: center;
+}
+.local-card img {
+    position: absolute;
+    top:0; left:0; right:0; bottom:0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    opacity: 0.3;
+}
+.local-card span {
+    position: relative;
+    z-index: 1;
+    font-weight: bold;
+    font-size: 16px;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+}
+
+/* Colores por tipo */
+.local-card.salon { background-color: #3498db; }
+.local-card.auditorio { background-color: #e74c3c; }
+.local-card.sala_reuniones { background-color: #2ecc71; }
+
+/* Selección y ocupado */
+.local-card.selected { outline: 3px solid #f1c40f; transform: scale(1.05); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+.local-card.ocupado { background-color: #e74c3c !important; cursor: not-allowed; opacity: 0.5; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<div class="form-container">
+    <h2>📅 Realizar Reserva</h2>
+    <?= $msg ?>
+
+    <form method="POST" class="form-box">
+        <label>Seleccionar local:</label>
+        <div class="local-grid">
+            <?php while($l = $locales->fetch_assoc()): ?>
+                <div class="local-card <?= $l['tipo'] ?>" data-id="<?= $l['id'] ?>">
+                    <?php if($l['imagen']): ?>
+                        <img src="<?= $l['imagen'] ?>" alt="<?= $l['nombre'] ?>">
+                    <?php else: ?>
+                        <img src="https://via.placeholder.com/150?text=<?= urlencode($l['nombre']) ?>" alt="<?= $l['nombre'] ?>">
+                    <?php endif; ?>
+                    <span><?= $l['nombre'] ?></span>
+                </div>
+            <?php endwhile; ?>
+        </div>
+        <input type="hidden" name="local_id" id="local_id" required>
+
+        <label for="fecha">Fecha:</label>
+        <input type="text" name="fecha" id="fecha" placeholder="Selecciona fecha" required>
+
+        <label for="hora_inicio">Hora de inicio:</label>
+        <input type="text" name="hora_inicio" id="hora_inicio" placeholder="Hora inicio" required>
+
+        <label for="hora_fin">Hora de fin:</label>
+        <input type="text" name="hora_fin" id="hora_fin" placeholder="Hora fin" required>
+
+        <button type="submit" class="btn btn-primary">Confirmar Reserva</button>
+    </form>
+
+    <div style="margin-top:15px; text-align:center;">
+        <a href="index.php" class="btn btn-secondary">⬅️ Volver</a>
+    </div>
+</div>
+
+<script>
+// Flatpickr
+flatpickr("#fecha", { 
+    altInput:true, 
+    altFormat:"F j, Y", 
+    dateFormat:"Y-m-d", 
+    minDate:"today",
+    onChange: function(selectedDates, dateStr) {
+        actualizarDisponibilidad(dateStr);
+    }
+});
+flatpickr("#hora_inicio", { enableTime:true, noCalendar:true, dateFormat:"H:i", time_24hr:true, minuteIncrement:15, position:"above" });
+flatpickr("#hora_fin", { enableTime:true, noCalendar:true, dateFormat:"H:i", time_24hr:true, minuteIncrement:15, position:"above" });
+
+const cards = document.querySelectorAll('.local-card');
+const inputLocal = document.getElementById('local_id');
+const fechaInput = document.getElementById('fecha');
+
+// Selección de local
+cards.forEach(card => {
+    card.addEventListener('click', () => {
+        if(card.classList.contains('ocupado')) return;
+        cards.forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        inputLocal.value = card.dataset.id;
+    });
+});
+
+// Función AJAX para disponibilidad
+function actualizarDisponibilidad(fecha) {
+    fetch('check_disponibilidad.php?fecha=' + fecha)
+    .then(res => res.json())
+    .then(data => {
+        cards.forEach(card => {
+            const id = card.dataset.id;
+            if(data.ocupados.includes(parseInt(id))) {
+                card.classList.add('ocupado');
+                card.classList.remove('selected');
+            } else {
+                card.classList.remove('ocupado');
+            }
+        });
+        inputLocal.value = '';
+    });
+}
+</script>
+
+</body>
+</html>
+

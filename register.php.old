@@ -1,0 +1,46 @@
+<?php
+session_start();
+include 'db.php';
+
+if (isset($_POST['email'])) {
+    $nombre = $_POST['nombre'];
+    $email = $_POST['email'];
+    $password = md5($_POST['password']); // ⚠️ en producción usa password_hash
+
+    // verificar si ya existe
+    $res = $conn->query("SELECT * FROM usuarios WHERE email='$email'");
+    if ($res->num_rows > 0) {
+        $error = "⚠️ Ese email ya está registrado";
+    } else {
+        $conn->query("INSERT INTO usuarios (nombre, email, password, rol) 
+                      VALUES ('$nombre', '$email', '$password', 'usuario')");
+        $success = "✅ Registro exitoso. Ahora puedes iniciar sesión";
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <link rel="stylesheet" href="css/login.css">
+
+</head>
+<body>
+ <div class="login">
+
+<h1>Registro de Usuario</h1>
+<form class="login"  method="POST">
+    Nombre: <input type="text" name="nombre" required><br>
+    Email: <input type="email" name="email" required><br>
+    Contraseña: <input type="password" name="password" required><br>
+    <input type="submit"  value="Registrarse" >
+    <!--<button type="submit">Registrarse</button>-->
+</form>
+</div>
+<p><a href="login.php">Ya tengo cuenta → Iniciar sesión</a></p>
+<?php
+if (isset($error)) echo "<p style='color:red;'>$error</p>";
+if (isset($success)) echo "<p style='color:green;'>$success</p>";
+?>
+</body

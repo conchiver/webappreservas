@@ -1,0 +1,107 @@
+<?php
+session_start();
+if (!isset($_SESSION['usuario'])) {
+    header("Location: login.php");
+    exit();
+}
+
+include 'db.php';
+$usuario_id = $_SESSION['usuario_id'];
+
+// Obtener reservas del usuario con info del local
+$sql = "SELECT r.id, r.fecha, r.hora_inicio, r.hora_fin, r.estado, l.nombre AS local
+        FROM reservas r
+        JOIN locales l ON r.local_id = l.id
+        WHERE r.usuario_id = ?
+        ORDER BY r.fecha DESC, r.hora_inicio";
+$stmt = $conn->prepare($sql);
+$stmt->bind_param("i", $usuario_id);
+$stmt->execute();
+$result = $stmt->get_result();
+?>
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mis Reservas</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+    <style>
+        .content {
+            margin-top: 80px; /* espacio para el navbar */
+            padding: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+        th {
+            background-color: #2c3e50;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f4f4f4;
+        }
+        .btn {
+            padding: 6px 12px;
+            text-decoration: none;
+            color: #fff;
+            border-radius: 5px;
+        }
+        .btn-edit {
+            background-color: #3498db;
+        }
+        .btn-cancel {
+            background-color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <?php include 'navbar.php'; ?>
+
+    <div class="content">
+        <h2>Mis Reservas</h2>
+
+        <?php if ($result->num_rows > 0): ?>
+            <table>
+                <tr>
+                    <th>ID</th>
+                    <th>Local</th>
+                    <th>Fecha</th>
+                    <th>Hora Inicio</th>
+                    <th>Hora Fin</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+                <?php while($row = $result->fetch_assoc()): ?>
+                <tr>
+                    <td><?= $row['id'] ?></td>
+                    <td><?= $row['local'] ?></td>
+                    <td><?= $row['fecha'] ?></td>
+                    <td><?= $row['hora_inicio'] ?></td>
+                    <td><?= $row['hora_fin'] ?></td>
+                    <td><?= ucfirst($row['estado']) ?></td>
+                    <td>
+                        <a href="editar_reserva.php?id=<?= $row['id'] ?>" class="btn btn-edit">Editar</a>
+                        <a href="cancelar_reserva.php?id=<?= $row['id'] ?>" class="btn btn-cancel">Cancelar</a>
+                    </td>
+                </tr>
+                <?php endwhile; ?>
+            </table>
+        <?php else: ?>
+            <p>No tienes reservas registradas.</p>
+        <?php endif; ?>
+    </div>
+
+</body>
+</html>
+

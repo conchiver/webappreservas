@@ -1,0 +1,128 @@
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(to bottom, #6dd5fa, #ffffff);
+    margin: 0;
+    padding: 0;
+}
+
+/* Header */
+header {
+    text-align: center;
+    padding: 25px 15px;
+}
+
+header h1 {
+    margin: 0 0 10px 0;
+    font-size: 28px;
+    color: #fff;
+    text-shadow: 1px 1px 2px #00000050;
+}
+
+header p {
+    margin: 0;
+    font-size: 14px;
+    color: #fff;
+}
+
+header a {
+    color: #ffeb3b;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+header a:hover {
+    text-decoration: underline;
+}
+
+/* Dashboard */
+.dashboard {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Tarjetas */
+.card {
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+    text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s;
+    color: #fff; /* texto en blanco */
+}
+
+.card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.25);
+}
+
+.card i {
+    margin-bottom: 15px;
+    color: #fff; /* iconos en blanco */
+}
+
+.card h2 {
+    margin: 12px 0;
+    font-size: 22px;
+}
+
+.card p {
+    font-size: 14px;
+}
+
+/* Botones */
+.card .btn {
+    display: block;
+    margin: 20px auto 0 auto;
+    padding: 12px 20px;
+    border-radius: 10px;
+    border: none;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    font-weight: bold;
+    font-size: 16px;
+    text-decoration: none;
+    width: 100%;
+    transition: all 0.3s ease;
+}
+
+.card .btn:hover {
+    background: rgba(255,255,255,0.35);
+    transform: scale(1.05);
+}
+
+/* Colores diferentes por tarjeta */
+.card:nth-child(1) {
+    background: #3498db; /* azul */
+}
+.card:nth-child(2) {
+    background: #2ecc71; /* verde */
+}
+.card:nth-child(3) {
+    background: #f39c12; /* naranja */
+}
+.card:nth-child(4) {
+    background: #9b59b6; /* morado */
+}
+.card:nth-child(5) {
+    background: #e74c3c; /* rojo */
+}
+.card:nth-child(6) {
+    background: #16a085; /* turquesa */
+}
+
+/* Responsive: en pantallas grandes → grid de varias columnas */
+@media (min-width: 600px) {
+    .dashboard {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media (min-width: 992px) {
+    .dashboard {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+

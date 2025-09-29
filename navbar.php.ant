@@ -1,0 +1,50 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+?>
+<div class="navbar">
+    <div class="user-info">
+        Bienvenido <?= $_SESSION['usuario'] ?? 'Invitado' ?>
+        <a href="index.php"><i class="fas fa-home"></i> Inicio</a>
+        <a href="mis_reservas.php"><i class="fas fa-list"></i> Mis Reservas</a>
+        <a href="logout.php"><i class="fas fa-sign-out-alt"></i> Salir</a>
+    </div>
+</div>
+
+<style>
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: #002147; /* azul oscuro */
+    color: white;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 1000;
+}
+.navbar h1 {
+    margin: 0;
+    font-size: 20px;
+}
+.navbar .user-info a {
+    color: white;
+    margin-left: 15px;
+    text-decoration: none;
+    font-size: 14px;
+}
+.navbar .user-info a:hover {
+    text-decoration: underline;
+}
+body {
+    margin: 0;
+    padding: 0;
+}
+.content {
+    margin-top: 80px; /* para no tapar el contenido con el navbar */
+}
+</style>
+

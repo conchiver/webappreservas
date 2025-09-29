@@ -1,0 +1,111 @@
+<?php
+session_start();
+include "db.php";
+
+// Obtener lista de locales desde la base de datos
+$query = "SELECT id, nombre, tipo, imagen FROM locales";
+$result = $conn->query($query);
+?>
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Reservar Local</title>
+<link rel="stylesheet" href="css/style.css"> <!-- Tu CSS general -->
+<style>
+/* Contenedor general */
+.locales-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 20px;
+    gap: 20px;
+}
+
+/* Tarjeta de cada local */
+.local-card {
+    position: relative;
+    width: 250px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    background-color: #fff;
+    text-align: center;
+    transition: transform 0.3s ease;
+}
+
+.local-card:hover {
+    transform: translateY(-5px);
+}
+
+/* Imagen */
+.local-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    display: block;
+}
+
+/* Información del local */
+.local-card .info {
+    padding: 10px;
+    color: #333;
+}
+
+.local-card .info h3 {
+    margin: 8px 0;
+}
+
+.local-card .info p {
+    font-size: 14px;
+    color: #555;
+}
+
+/* Botón de reservar */
+.local-card button {
+    margin-top: 10px;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 6px;
+    background-color: #3498db;
+    color: #fff;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.3s ease;
+}
+
+.local-card button:hover {
+    background-color: #2980b9;
+}
+</style>
+</head>
+<body>
+
+<h1 style="text-align:center; margin-top:20px;">Elige un local para reservar</h1>
+
+<div class="locales-container">
+<?php
+if ($result->num_rows > 0) {
+    while($row = $result->fetch_assoc()) {
+        echo '<div class="local-card">';
+        echo '<img src="imagenes/' . $row['imagen'] . '" alt="' . $row['nombre'] . '">';
+        echo '<div class="info">';
+        echo '<h3>' . $row['nombre'] . '</h3>';
+        echo '<p>' . $row['descripcion'] . '</p>';
+        echo '<form method="POST" action="reservar.php">';
+        echo '<input type="hidden" name="local_id" value="' . $row['id'] . '">';
+        echo '<button type="submit">Reservar</button>';
+        echo '</form>';
+        echo '</div>';
+        echo '</div>';
+    }
+} else {
+    echo "<p>No hay locales disponibles.</p>";
+}
+?>
+</div>
+
+</body>
+</html>
+

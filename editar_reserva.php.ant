@@ -1,0 +1,137 @@
+<?php
+session_start();
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+if (!isset($_SESSION['usuario'])) {
+    header("Location: login.php");
+    exit();
+}
+
+include 'db.php';
+
+if (!isset($_GET['id'])) {
+    header("Location: mis_reservas.php");
+    exit();
+}
+
+$reserva_id = $_GET['id'];
+
+// Obtener datos de la reserva
+$stmt = $conn->prepare("SELECT r.id, r.fecha, r.hora_inicio, r.hora_fin, l.nombre AS local
+                        FROM reservas r
+                        JOIN locales l ON r.local_id = l.id
+                        WHERE r.id = ? AND r.usuario_id = ?");
+$stmt->bind_param("ii", $reserva_id, $_SESSION['usuario_id']);
+$stmt->execute();
+$result = $stmt->get_result();
+
+if ($result->num_rows === 0) {
+    echo "<p>Reserva no encontrada o no tienes permisos.</p>";
+    exit();
+}
+
+$reserva = $result->fetch_assoc();
+
+// Procesar formulario
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $fecha = $_POST['fecha'];
+    $hora_inicio = $_POST['hora_inicio'];
+    $hora_fin = $_POST['hora_fin'];
+
+    $update = $conn->prepare("UPDATE reservas SET fecha = ?, hora_inicio = ?, hora_fin = ? WHERE id = ?");
+    $update->bind_param("sssi", $fecha, $hora_inicio, $hora_fin, $reserva_id);
+    $update->execute();
+
+    header("Location: mis_reservas.php");
+    exit();
+}
+?>
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Editar Reserva</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+<style>
+.content {
+    margin-top: 80px; /* para navbar */
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+}
+
+.card-form {
+    background-color: #fff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    width: 100%;
+    max-width: 500px;
+}
+
+.card-form h2 {
+    margin-bottom: 20px;
+    color: #002147;
+    text-align: center;
+}
+
+.card-form label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: bold;
+}
+
+.card-form input[type="date"],
+.card-form input[type="time"] {
+    width: 100%;
+    padding: 8px 12px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+.card-form button {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    background-color: #3498db;
+    color: #fff;
+    font-size: 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.card-form button:hover {
+    background-color: #2980b9;
+}
+</style>
+</head>
+<body>
+
+<?php include 'navbar.php'; ?>
+
+<div class="content">
+    <form class="card-form" method="POST">
+        <h2>Editar Reserva</h2>
+
+        <label>Local</label>
+        <input type="text" value="<?= htmlspecialchars($reserva['local']) ?>" disabled>
+
+        <label>Fecha</label>
+        <input type="date" name="fecha" value="<?= $reserva['fecha'] ?>" required>
+
+        <label>Hora inicio</label>
+        <input type="time" name="hora_inicio" value="<?= $reserva['hora_inicio'] ?>" required>
+
+        <label>Hora fin</label>
+        <input type="time" name="hora_fin" value="<?= $reserva['hora_fin'] ?>" required>
+
+        <button type="submit">Actualizar Reserva</button>
+    </form>
+</div>
+
+</body>
+</html>
+

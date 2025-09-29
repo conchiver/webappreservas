@@ -1,0 +1,86 @@
+<?php
+session_start();
+if (!isset($_SESSION['usuario'])) {
+    // Si no está logueado, sigue viendo el dashboard pero los botones llevan al login
+    $_SESSION['rol'] = "visitante";
+}
+$rol = $_SESSION['rol'] ?? "visitante";
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard estilo App</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+</head>
+<body>
+    <header>
+        <h1>Bienvenido a la app de reservas</h1>
+        <?php if(isset($_SESSION['usuario'])): ?>
+            <p>
+                Hola, <?php echo $_SESSION['usuario']; ?> (<?php echo $rol; ?>) |
+                <a href="logout.php">Cerrar sesión</a>
+            </p>
+        <?php else: ?>
+            <p><a href="login.php">Iniciar sesión</a></p>
+        <?php endif; ?>
+    </header>
+
+    <main>
+        <div class="dashboard">
+            <?php if($rol === "admin"): ?>
+                <!-- Opciones para ADMIN -->
+                <div class="card">
+                    <i class="fas fa-list fa-4x"></i>
+                    <h2>Gestión de locales</h2>
+                    <p>Alta, baja y modificación de locales.</p>
+                    <a href="locales.php" class="btn">Gestionar</a>
+                </div>
+
+                <div class="card">
+                    <i class="fas fa-users fa-4x"></i>
+                    <h2>Gestión de usuarios</h2>
+                    <p>Administrar usuarios registrados.</p>
+                    <a href="admin_usuarios.php" class="btn">Gestionar</a>
+                </div>
+
+                <div class="card">
+                    <i class="fas fa-calendar-alt fa-4x"></i>
+                    <h2>Todas las reservas</h2>
+                    <p>Visualiza y controla todas las reservas.</p>
+                    <a href="admin_reservas.php" class="btn">Ver reservas</a>
+                </div>
+
+            <?php else: ?>
+                <!-- Opciones para USUARIO o visitante -->
+                <div class="card">
+                    <i class="fas fa-building fa-4x"></i>
+                    <h2>Ver locales</h2>
+                    <p>Consulta todos los locales disponibles.</p>
+                    <a href="<?php echo ($rol === 'visitante') ? 'login.php' : 'realizar_reserva.php'; ?>" class="btn">
+                        <?php echo ($rol === 'visitante') ? 'Inicia sesión' : 'Reservar ahora'; ?>
+                    </a>
+                </div>
+
+                <div class="card">
+                    <i class="fas fa-calendar-check fa-4x"></i>
+                    <h2>Mis reservas</h2>
+                    <p>Revisa tus reservas activas.</p>
+                    <a href="<?php echo ($rol === 'visitante') ? 'login.php' : 'mis_reservas.php'; ?>" class="btn">
+                        <?php echo ($rol === 'visitante') ? 'Inicia sesión' : 'Ver reservas'; ?>
+                    </a>
+                </div>
+
+                <div class="card">
+                    <i class="fas fa-info-circle fa-4x"></i>
+                    <h2>Información</h2>
+                    <p>Detalles de locales y horarios.</p>
+                    <a href="informacion.php" class="btn">Ver información</a>
+                </div>
+            <?php endif; ?>
+        </div>
+    </main>
+</body>
+</html>
+

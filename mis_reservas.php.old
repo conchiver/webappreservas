@@ -1,0 +1,91 @@
+<?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+session_start();
+if (!isset($_SESSION['usuario'])) {
+    header("Location: login.php");
+    exit;
+}
+include 'db.php';
+
+// Cancelar reserva (usuario)
+if (isset($_POST['cancelar'])) {
+    $id = intval($_POST['id']);
+    // Validar que la reserva pertenezca al usuario
+    $res = $conn->query("SELECT * FROM reservas WHERE id=$id AND usuario='{$_SESSION['usuario']}'");
+    if ($res->num_rows > 0) {
+        $conn->query("UPDATE reservas SET estado='cancelada' WHERE id=$id");
+        $msg = "✅ Reserva cancelada correctamente";
+    } else {
+        $msg = "❌ No puedes cancelar esta reserva";
+    }
+}
+
+$usuario_id = $_SESSION['usuario_id'];
+
+$sql = "SELECT r.id, l.nombre AS local, r.fecha, r.hora_inicio, r.hora_fin, r.estado
+        FROM reservas r
+        JOIN locales l ON r.local_id = l.id
+        WHERE r.usuario_id = $usuario_id
+        ORDER BY r.fecha DESC, r.hora_inicio ASC";
+
+
+// Traer todas las reservas del usuario
+
+$reservas = $conn->query($sql):
+
+/*$reservas = $conn->query("
+    SELECT r.*, l.nombre as local 
+    FROM reservas r 
+    JOIN locales l ON r.local_id = l.id
+    WHERE usuario='{$_SESSION['usuario']}'
+    ORDER BY fecha DESC, hora_inicio DESC
+");*/
+?>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mis Reservas</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+<h1>📑 Mis Reservas</h1>
+
+<?php if (isset($msg)) echo "<p style='color:blue;'>$msg</p>"; ?>
+
+<table>
+    <thead>
+        <tr>
+            <th>Local</th>
+            <th>Fecha</th>
+            <th>Horario</th>
+            <th>Estado</th>
+            <th>Acción</th>
+        </tr>
+    </thead>
+    <tbody>
+        <?php while ($row = $reservas->fetch_assoc()): ?>
+        <tr>
+            <td><?= $row['local'] ?></td>
+            <td><?= $row['fecha'] ?></td>
+            <td><?= $row['hora_inicio'] ?> - <?= $row['hora_fin'] ?></td>
+            <td><?= ucfirst($row['estado']) ?></td>
+            <td>
+                <?php if ($row['estado'] == 'aprobada'): ?>
+                    <form method="POST" style="display:inline;">
+                        <input type="hidden" name="id" value="<?= $row['id'] ?>">
+                        <button type="submit" name="cancelar" class="btn btn-danger">✖ Cancelar</button>
+                    </form>
+                <?php else: ?>
+                    ❌
+                <?php endif; ?>
+            </td>
+        </tr>
+        <?php endwhile; ?>
+    </tbody>
+</table>
+
+<a href="index.php" class="btn btn-primary">⬅️ Volver</a>
+</body>
+</html>
+
